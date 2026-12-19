@@ -108,7 +108,7 @@
     <h3>What do the pivot arrows show?</h3>
     <p>During slipping, the left pivot pushes up less and the right pivot pushes up more. The arrows <span data-tex="\Delta\vec P_L"></span> and <span data-tex="\Delta\vec P_R"></span> show these changes, each of magnitude <strong id="pivotForceMagnitude"></strong>. Taking up as positive, the full vertical forces are</p>
     <div class="math" id="pivotReactions"></div>
-    <p>Each disk’s weight cancels the part of the pivot force that supports it. The horizontal forces act along the line through A, B and C. About A, both arrows give counterclockwise torque. About B or C, only the opposite pivot contributes, with lever arm <span data-tex="r+R"></span>.</p>
+    <p>About A, both arrows give counterclockwise torque. About B or C, only the opposite pivot contributes, with lever arm <span data-tex="r+R"></span>.</p>
     <p>The graph’s slope is the external torque, <span data-tex="dL_z/dt=(r+R)F"></span>, while the disks slip.</p>
     <div class="math"><span class="math-item" data-tex="L_z(t)=L_z(0)+(r+R)Ft"></span><span data-tex="0\le t\le t_*"></span></div>
     <p>At <span data-tex="t_*"></span> the rims stop slipping. The net torque vanishes and the graph levels off.</p>
@@ -116,6 +116,7 @@
     <p>Let <span data-tex="\vec r_{AB}"></span> point from A to B and <span data-tex="\vec p_{\rm tot}"></span> be the disks’ total linear momentum. Shifting the origin from A to B gives</p>
     <div class="math"><span class="math-item" data-tex="\vec L_B=\vec L_A-\vec r_{AB}\times\vec p_{\rm tot}"></span></div>
     <p>Both centers are fixed, so <span data-tex="\vec p_{\rm tot}=0"></span>. The same argument applies to C. About any of these points, the two spins give <span data-tex="L_z=I_L\omega_L-I_R\omega_R"></span>, with the clockwise spin counted negatively.</p>
+    <p><strong>Remark.</strong> The diagram omits the normal forces between the wheels and the horizontal pivot forces that balance them. They act along the line through A, B and C, so each has zero torque about all three points. If the wheels hang in a vertical plane, the diagram also omits each wheel’s weight and the part of the pivot force that supports it. These two forces act at the same center and their torques cancel about any origin.</p>
    </section>
    <div class="actions">
     <button id="back">Back</button><button class="primary" id="next">Replay from contact</button>
