@@ -2,12 +2,6 @@
 const $ = id => document.getElementById(id);
 const tex = source => katex.renderToString(source);
 const math = (source, color='') => `<span class="math-item ${color}">${tex(String.raw`\displaystyle ${source}`)}</span>`;
-const forceTex = {
-  left: tex(String.raw`\vec{F}`),
-  right: tex(String.raw`-\vec{F}`),
-  r: tex('r'),
-  R: tex('R')
-};
 const settings = [
   ['Left disk','left',[['m','Mass','m','kg',1,6,.1,2],['r','Radius','r','m',.4,1.2,.05,.6]]],
   ['Right disk','right',[['M','Mass','M','kg',1,6,.1,3],['R','Radius','R','m',.4,1.2,.05,.9]]],
@@ -222,6 +216,12 @@ function layout(){
   updateMotionLabel();
   if(stage>=2) drawPlot();
 }
+function vectorLabel(x,y,letter,prefix='',subscript=''){
+  return `<g transform="translate(${x} ${y})" class="diagram-label">
+    <text><tspan x="-2" text-anchor="end" font-style="normal">${prefix}</tspan><tspan x="0">${letter}</tspan><tspan x="12" y="4" font-size="12">${subscript}</tspan></text>
+    <path d="M0 -16 H11 M8 -19 L11 -16 L8 -13" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>`;
+}
 function forceDiagram({w,h,l,r,y,contact}, showPivots=false){
   const length=Math.min(74,h*.26);
   const captionY=Math.max(l,r)+24;
@@ -231,21 +231,19 @@ function forceDiagram({w,h,l,r,y,contact}, showPivots=false){
     const axle=left?-radius:radius;
     const tip=left?-length:length;
     const arrowX=(left?-1:1)*shaftWidth/2;
-    const labelX=arrowX+(left?-42:6);
     const captionX=(left?w/4:3*w/4)-contact;
-    const pivotLabel=left?String.raw`\Delta\vec{P}_L`:String.raw`\Delta\vec{P}_R`;
-    const pivotLabelX=Math.max(2-contact,Math.min(w-59-contact,axle+(left?-65:8)));
+    const pivotLabelX=Math.max(22-contact,Math.min(w-25-contact,axle+(left?-34:23)));
     const pivot=showPivots?`<g class="pivot-force">
       <path class="force-shaft" stroke-width="${shaftWidth}" d="M${axle} 0 V${-tip+(left?-9:9)}"/>
       <path d="M${axle} ${-tip} l${-headHalfWidth} ${left?-12:12} h${2*headHalfWidth} Z" fill="currentColor"/>
-      <foreignObject x="${pivotLabelX}" y="${-tip-14}" width="57" height="28"><div class="diagram-tex">${tex(pivotLabel)}</div></foreignObject>
+      ${vectorLabel(pivotLabelX,-tip+6,'P','Δ',left?'L':'R')}
     </g>`:'';
     return `<g class="force-disk ${left?'left':'right'}">
       <path class="lever" d="M${axle+(left?8:-8)} 0 H0"/>
-      <foreignObject x="${axle/2-12}" y="-22" width="24" height="20"><div class="diagram-tex">${left?forceTex.r:forceTex.R}</div></foreignObject>
+      <text x="${axle/2}" y="-8" text-anchor="middle" class="diagram-label">${left?'r':'R'}</text>
       <path class="force-shaft" stroke-width="${shaftWidth}" d="M${arrowX} 0 V${tip+(left?9:-9)}"/>
       <path d="M${arrowX} ${tip} l${-headHalfWidth} ${left?12:-12} h${2*headHalfWidth} Z" fill="currentColor"/>
-      <foreignObject x="${labelX}" y="${tip-20}" width="36" height="29"><div class="diagram-tex">${left?forceTex.left:forceTex.right}</div></foreignObject>
+      ${vectorLabel(arrowX+(left?-24:25),tip+6,'F',left?'':'−')}
       ${showPivots?pivot:`<text x="${captionX}" y="${captionY}" class="force-caption">${left?'Left disk · upward':'Right disk · downward'}</text>`}
     </g>`;
   }
