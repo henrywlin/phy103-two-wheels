@@ -7,7 +7,7 @@
 <meta name="description" content="Bring two disks together and follow the forces, angular velocities and onset of rolling without slipping.">
 <link rel="icon" href="wheels.svg">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="style.css?v=angular-momentum-step">
+<link rel="stylesheet" href="style.css?v=angular-momentum-origin">
 <script src="katex/katex.min.js" defer></script>
 <script src="physics.js?v=angular-momentum-step" defer></script>
 <script src="app.js?v=angular-momentum-step" defer></script>
@@ -49,6 +49,7 @@
    </div>
    <section id="momentumReadings" aria-labelledby="momentumHeading" hidden>
     <h2 id="momentumHeading">Why angular momentum is not conserved</h2>
+    <p class="momentum-subtitle">Which point should we consider to be the origin of this system?</p>
     <p><strong>The system is the two disks.</strong> Friction between them is internal. The pivots are outside the system and exert forces on the disks.</p>
     <table class="momentum-table">
      <thead><tr><th scope="col">About point</th><th scope="col">Angular momentum <small>kg·m²/s</small></th><th scope="col">External torque <small>N·m</small></th></tr></thead>
@@ -99,7 +100,7 @@
    <section id="momentumLesson" hidden>
     <p>While the disks slip, the pivots balance friction with a downward force on the left and an upward force on the right, each of magnitude <strong id="pivotForceMagnitude"></strong>. The parts of the pivot forces that support the weights cancel the weights at each center. The horizontal forces act along the line through O, P, and Q.</p>
     <p>About <strong>O</strong>, both pivot forces turn the disks counterclockwise. About <strong>P</strong> or <strong>Q</strong>, only the farther pivot force contributes, with the full center-to-center lever arm <span data-tex="r+R"></span>. The torque is the same about all three points, so angular momentum changes at the same rate about each.</p>
-    <p>Both centers stay fixed. The total angular momentum about any of the three points is the sum of the two spins, <span data-tex="L_z=I_L\omega_L-I_R\omega_R"></span>. Once slipping stops, the torque drops to zero and angular momentum stays constant.</p>
+    <p>Any of these three points works. Both centers stay fixed, so the total angular momentum comes entirely from the disks’ spins, <span data-tex="L_z=I_L\omega_L-I_R\omega_R"></span>. Once slipping stops, the torque drops to zero and angular momentum stays constant.</p>
    </section>
    <div class="actions">
     <button id="back">Back</button><button class="primary" id="next">Replay from contact</button>

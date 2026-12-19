@@ -160,6 +160,7 @@ article .actions:has(#back[hidden]):has(#next[hidden]){display:none}
 .momentum-origins circle{fill:#edf3ed}
 .momentum-origins text{fill:currentColor;text-anchor:middle;font-size:13px;font-weight:700}
 #momentumReadings p{margin:9px 0;line-height:1.5;color:var(--muted);max-width:70ch}
+#momentumReadings .momentum-subtitle{font-weight:600;color:var(--brand)}
 .momentum-table{width:100%;border-collapse:collapse;margin-top:14px;text-align:right}
 .momentum-table th,.momentum-table td{padding:9px 10px;border-bottom:1px solid var(--edge)}
 .momentum-table th:first-child{text-align:left}
