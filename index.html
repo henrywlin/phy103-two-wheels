@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Wheels · PHY 103</title>
+<meta name="description" content="Bring two disks together and follow the forces, angular velocities and onset of rolling without slipping.">
+<link rel="icon" href="wheels.svg">
+<link rel="stylesheet" href="katex/katex.min.css">
+<link rel="stylesheet" href="style.css?v=shared-action">
+<script src="katex/katex.min.js" defer></script>
+<script src="physics.js" defer></script>
+<script src="app.js?v=pivot-vector-labels" defer></script>
+</head>
+<body>
+<header><div class="wrap mast">
+  <img src="wheels.svg" width="50" height="40" alt=""><h1>Two Wheels</h1>
+  <div class="course">PHY 103 <span>·</span> Rotational dynamics</div>
+  <button id="reset"><svg viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 9a8.5 8.5 0 1 1 1 8"/></svg>Start over</button>
+</div></header>
+<main class="wrap">
+<nav aria-label="Solution steps">
+  <button data-step="0"><span>1</span>Initial state</button><i></i>
+  <button data-step="1"><span>2</span>Free-body diagram</button><i></i>
+  <button data-step="2"><span>3</span>Motion over time</button><i></i>
+  <button data-step="3"><span>4</span>Rolling without slipping</button>
+</nav>
+<div class="layout">
+<section class="panel" id="simulation" aria-label="Wheel simulation">
+ <div id="scene">
+   <svg id="wheels" role="img" aria-label="Two disks on fixed axles. The right disk spins clockwise.">
+    <g id="drawing"></g>
+   </svg>
+   <div id="readL" class="reading left"><span data-tex="\omega_L ="></span> <b id="omegaL"></b> rad/s</div>
+   <div id="readR" class="reading right"><span data-tex="\omega_R ="></span> <b id="omegaR"></b> rad/s</div>
+   <div class="playback">
+    <button id="toggle" aria-label="Pause"></button>
+    <div class="speed"><select id="speed" aria-label="Playback speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+    <div class="stage-prompt" id="stagePrompt"><span id="promptStatus" role="status" hidden></span><button id="promptAction" type="button">Bring together</button></div>
+   </div>
+ </div>
+ <div id="chart" hidden>
+    <div id="timeline" hidden><input type="range" id="time" aria-label="Time from contact" min="0" max="1600" step="1"><output id="clock"></output></div>
+   <div class="graphHead"><h2>Angular velocity <small>(rad/s)</small></h2><span class="left" data-tex="\omega_L"></span><span class="right" data-tex="\omega_R"></span></div>
+   <svg id="plot" aria-label="Angular velocities versus time from contact" role="img"></svg>
+   <div class="rims"><span id="condition"></span><span class="left"><span data-tex="r\omega_L ="></span> <b id="vL"></b> m/s</span><strong id="compare"></strong><span class="right"><span data-tex="R\omega_R ="></span> <b id="vR"></b> m/s</span></div>
+ </div>
+ <article>
+   <div id="lesson" aria-live="polite"></div>
+   <div id="rollingLesson" hidden>
+    <h2>Rolling without slipping</h2>
+    <div class="rolling-tabs" role="tablist" aria-label="Rolling without slipping">
+     <button type="button" id="noSlipTab" role="tab" aria-selected="true" aria-controls="noSlipPanel">No-slip condition</button>
+     <button type="button" id="derivationTab" role="tab" aria-selected="false" aria-controls="derivationPanel" tabindex="-1">Derivation</button>
+     <button type="button" id="angularMomentumTab" role="tab" aria-selected="false" aria-controls="angularMomentumPanel" tabindex="-1">Why angular momentum is NOT conserved</button>
+    </div>
+    <section id="noSlipPanel" role="tabpanel" aria-labelledby="noSlipTab" tabindex="0">
+     <p>Once slipping stops, the rims have the same tangential velocity at the contact point.</p>
+     <div class="math"><span class="math-item" data-tex="\displaystyle r\omega_L = R\omega_R"></span></div>
+    </section>
+    <section id="derivationPanel" role="tabpanel" aria-labelledby="derivationTab" tabindex="0" hidden>
+     <figure class="force-review">
+      <figcaption>Friction forces during slipping</figcaption>
+      <div id="rollingDiagram"></div>
+     </figure>
+     <p>Divide each torque equation by its lever arm, then add. The equal and opposite friction terms cancel.</p>
+     <div class="math">
+      <span class="math-item left" data-tex="\displaystyle \frac{I_L}{r}\alpha_L = F"></span>
+      <span class="math-item right" data-tex="\displaystyle \frac{I_R}{R}\alpha_R = -F"></span>
+     </div>
+     <p>For uniform disks this gives <span data-tex="mr\alpha_L + MR\alpha_R = 0"></span>. Integrate from contact, when <span data-tex="\omega_L=0"></span> and <span data-tex="\omega_R=\omega_0"></span>.</p>
+     <div class="math"><span class="math-item" data-tex="\displaystyle mr\omega_L + MR\omega_R = MR\omega_0"></span></div>
+     <p>In the rolling state, substitute <span data-tex="r\omega_L=R\omega_R"></span> in the first term to get <span data-tex="(m+M)\omega_R=M\omega_0"></span>. Then use the same condition to find <span data-tex="\omega_L"></span>.</p>
+     <div class="math">
+      <span class="math-item right" data-tex="\displaystyle \omega_R=\frac{M}{m+M}\omega_0"></span>
+      <span class="math-item left" data-tex="\displaystyle \omega_L=\frac{M}{m+M}\frac{R}{r}\omega_0"></span>
+     </div>
+     <div class="rolling-results">
+      <h3>With the current parameters</h3>
+      <div class="math" id="rollingNumbers"></div>
+     </div>
+    </section>
+    <section id="angularMomentumPanel" role="tabpanel" aria-labelledby="angularMomentumTab" tabindex="0" hidden>
+     <p>Both disk centers are fixed, so the net force on each disk is zero. During slipping, friction pulls up on the left disk and down on the right. The pivots supply equal and opposite vertical forces in addition to supporting the disks’ weights.</p>
+     <p>The arrows on the disks show contact friction and the parts of the pivot forces that balance it. Play the animation to see the arrows disappear when slipping stops.</p>
+     <div class="math" id="pivotForces"></div>
+     <p>Taking up as positive and using <span data-tex="g=9.81\,\mathrm{m/s^2}"></span>, the full vertical pivot reactions are</p>
+     <div class="math" id="pivotReactions"></div>
+     <p>The horizontal pivot reactions balance the contact normal along the line joining the centers.</p>
+     <p>Take torques about the contact point, with counterclockwise positive. Both contact forces act at that point. The horizontal pivot reactions act along a line through it, and the weight and its supporting pivot force cancel at each center. The remaining pivot forces act downward at distance <span data-tex="r"></span> to the left and upward at distance <span data-tex="R"></span> to the right. Both turn the system counterclockwise.</p>
+     <div class="math" id="pivotTorque"></div>
+     <p>The net external torque changes the system’s angular momentum while the disks slip. Once the rims roll together, friction and the associated pivot-force components vanish in this model.</p>
+    </section>
+   </div>
+   <div class="actions">
+    <button id="back">Back</button><button class="primary" id="next">Replay from contact</button>
+   </div>
+ </article>
+</section>
+<aside class="panel">
+ <div class="paramHead"><svg viewBox="0 0 24 24"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg><h2>Parameters</h2><button id="defaults">Reset</button></div>
+ <div id="parameters"></div>
+</aside>
+</div>
+</main>
+</body>
+</html>
