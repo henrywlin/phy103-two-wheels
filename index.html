@@ -7,10 +7,10 @@
 <meta name="description" content="Bring two disks together and follow the forces, angular velocities and onset of rolling without slipping.">
 <link rel="icon" href="wheels.svg">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="style.css?v=momentum-plot">
+<link rel="stylesheet" href="style.css?v=momentum-questions">
 <script src="katex/katex.min.js" defer></script>
 <script src="physics.js?v=angular-momentum-step" defer></script>
-<script src="app.js?v=momentum-plot" defer></script>
+<script src="app.js?v=momentum-questions" defer></script>
 </head>
 <body>
 <header><div class="wrap mast">
@@ -28,6 +28,10 @@
 </nav>
 <div class="layout">
 <section class="panel" id="simulation" aria-label="Wheel simulation">
+ <div id="momentumIntro" hidden>
+   <h2>Why angular momentum is not conserved</h2>
+   <p><strong>The system is the two disks.</strong> Friction between them is internal. The pivots exert an external torque while the disks slip.</p>
+ </div>
  <div id="scene">
    <svg id="wheels" role="img" aria-label="Two disks on fixed axles. The right disk spins clockwise.">
     <g id="drawing"></g>
@@ -43,6 +47,7 @@
     <button id="toggle" aria-label="Pause"></button>
     <div class="speed"><select id="speed" aria-label="Playback speed"><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
     <div class="stage-prompt" id="stagePrompt"><span id="promptStatus" role="status" hidden></span><button id="promptAction" type="button">Bring together</button></div>
+    <p id="originHint" hidden></p>
    </div>
  </div>
  <div id="chart" hidden>
@@ -54,19 +59,16 @@
    </div>
    <svg id="plot" aria-label="Angular velocities versus time from contact" role="img"></svg>
    <div class="rims" id="rimSpeeds"><span id="condition"></span><span class="left"><span data-tex="r\omega_L ="></span> <b id="vL"></b> m/s</span><strong id="compare"></strong><span class="right"><span data-tex="R\omega_R ="></span> <b id="vR"></b> m/s</span></div>
-   <section id="momentumReadings" aria-labelledby="momentumHeading" hidden>
-    <h2 id="momentumHeading">Why angular momentum is not conserved</h2>
-    <p class="momentum-subtitle">Which point should we consider to be the origin of this system?</p>
-    <p><strong>The system is the two disks.</strong> Friction between them is internal. The pivots are outside the system and exert forces on the disks.</p>
-    <table class="momentum-table">
-     <thead><tr><th scope="col">About point</th><th scope="col">Angular momentum <small>kg·m²/s</small></th><th scope="col">External torque <small>N·m</small></th></tr></thead>
+   <section id="momentumReadings" aria-label="Comparison by origin" hidden>
+    <table class="momentum-table" aria-label="Angular momentum and torque about each origin">
+     <thead><tr><th scope="col">Origin</th><th scope="col">Angular momentum <small>kg·m²/s</small></th><th scope="col">External torque <small>N·m</small></th></tr></thead>
      <tbody>
       <tr data-point="A"><th scope="row"><b>A</b> Contact</th><td id="momentumA"></td><td><span data-torque-law data-tex="rF+RF"></span> <b id="torqueA"></b></td></tr>
       <tr data-point="B"><th scope="row"><b>B</b> Left pivot</th><td id="momentumB"></td><td><span data-torque-law data-tex="(r+R)F"></span> <b id="torqueB"></b></td></tr>
       <tr data-point="C"><th scope="row"><b>C</b> Right pivot</th><td id="momentumC"></td><td><span data-torque-law data-tex="(r+R)F"></span> <b id="torqueC"></b></td></tr>
      </tbody>
     </table>
-    <p class="sign-note">Select A, B, or C on the diagram to highlight the forces that produce torque about that point. Counterclockwise is positive.</p>
+    <p class="sign-note">Counterclockwise is positive.</p>
    </section>
  </div>
  <article>
@@ -104,19 +106,36 @@
      </div>
     </section>
    </div>
-   <section id="momentumLesson" hidden>
-    <h3>What do the pivot arrows show?</h3>
-    <p>During slipping, the left pivot pushes up less and the right pivot pushes up more. The arrows <span data-tex="\Delta\vec P_L"></span> and <span data-tex="\Delta\vec P_R"></span> show these changes, each of magnitude <strong id="pivotForceMagnitude"></strong>. Taking up as positive, the full vertical forces are</p>
-    <div class="math" id="pivotReactions"></div>
-    <p>About A, both arrows give counterclockwise torque. About B or C, only the opposite pivot contributes, with lever arm <span data-tex="r+R"></span>.</p>
-    <p>The graph’s slope is the external torque, <span data-tex="dL_z/dt=(r+R)F"></span>, while the disks slip.</p>
-    <div class="math"><span class="math-item" data-tex="L_z(t)=L_z(0)+(r+R)Ft"></span><span data-tex="0\le t\le t_*"></span></div>
-    <p>At <span data-tex="t_*"></span> the rims stop slipping. The net torque vanishes and the graph levels off.</p>
-    <h3>Why do all three origins give the same curve?</h3>
-    <p>Let <span data-tex="\vec r_{AB}"></span> point from A to B and <span data-tex="\vec p_{\rm tot}"></span> be the disks’ total linear momentum. Shifting the origin from A to B gives</p>
-    <div class="math"><span class="math-item" data-tex="\vec L_B=\vec L_A-\vec r_{AB}\times\vec p_{\rm tot}"></span></div>
-    <p>Both centers are fixed, so <span data-tex="\vec p_{\rm tot}=0"></span>. The same argument applies to C. About any of these points, the two spins give <span data-tex="L_z=I_L\omega_L-I_R\omega_R"></span>, with the clockwise spin counted negatively.</p>
-    <p><strong>Remark.</strong> The diagram omits the normal forces between the wheels and the horizontal pivot forces that balance them. They act along the line through A, B and C, so each has zero torque about all three points. If the wheels hang in a vertical plane, the diagram also omits each wheel’s weight and the part of the pivot force that supports it. These two forces act at the same center and their torques cancel about any origin.</p>
+   <section id="momentumLesson" aria-label="Angular momentum questions" hidden>
+    <details>
+     <summary>Which point should we consider to be the origin of this system?</summary>
+     <p><strong>Any of the three works.</strong> At A, both pivot forces contribute counterclockwise torque. At B, only the right pivot contributes. At C, only the left pivot contributes.</p>
+     <p>During slipping, the two lever arms at A add up to the full distance between the pivots.</p>
+     <div class="math"><span class="math-item" data-tex="\tau_A=rF+RF=(r+R)F"></span><span class="math-item" data-tex="\tau_B=\tau_C=(r+R)F"></span></div>
+    </details>
+    <details>
+     <summary>What do the pivot arrows show?</summary>
+     <p>During slipping, the left pivot pushes up less and the right pivot pushes up more. The arrows <span data-tex="\Delta\vec P_L"></span> and <span data-tex="\Delta\vec P_R"></span> show these changes, each of magnitude <strong id="pivotForceMagnitude"></strong>.</p>
+     <p>Taking up as positive, the full vertical forces are</p>
+     <div class="math" id="pivotReactions"></div>
+    </details>
+    <details>
+     <summary>Why does the graph rise and then level off?</summary>
+     <p>The graph’s slope is the external torque. While the disks slip, the pivots exert a constant counterclockwise torque <span data-tex="dL_z/dt=(r+R)F"></span>.</p>
+     <div class="math"><span class="math-item" data-tex="L_z(t)=L_z(0)+(r+R)Ft"></span><span data-tex="0\le t\le t_*"></span></div>
+     <p>At <span data-tex="t_*"></span> the rims stop slipping. The net torque falls to zero, so angular momentum stays constant.</p>
+    </details>
+    <details>
+     <summary>Why do all three origins give the same angular momentum?</summary>
+     <p>Let <span data-tex="\vec r_{AB}"></span> point from A to B and <span data-tex="\vec p_{\rm tot}"></span> be the disks’ total linear momentum. Shifting the origin from A to B gives</p>
+     <div class="math"><span class="math-item" data-tex="\vec L_B=\vec L_A-\vec r_{AB}\times\vec p_{\rm tot}"></span></div>
+     <p>Both centers are fixed, so <span data-tex="\vec p_{\rm tot}=0"></span>. The same argument applies to C. About any of these points, the two spins give <span data-tex="L_z=I_L\omega_L-I_R\omega_R"></span>, with the clockwise spin counted negatively.</p>
+    </details>
+    <details>
+     <summary>Which forces are omitted from the diagram?</summary>
+     <p><strong>Normal forces.</strong> The normal forces between the wheels and the horizontal pivot forces that balance them act along the line through A, B and C. Each has zero torque about all three points.</p>
+     <p><strong>Gravity and support.</strong> If the wheels hang in a vertical plane, each wheel’s weight and the part of the pivot force that supports it act at the same center. Their torques cancel about any origin.</p>
+    </details>
    </section>
    <div class="actions">
     <button id="back">Back</button><button class="primary" id="next">Replay from contact</button>

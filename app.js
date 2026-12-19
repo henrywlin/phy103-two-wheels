@@ -132,6 +132,8 @@ function refresh(){
   $('velocityChart').hidden=stage===4;
   $('rimSpeeds').hidden=stage===4;
   $('momentumChart').hidden=stage!==4;
+  $('momentumIntro').hidden=stage!==4;
+  $('originHint').hidden=stage!==4;
   $('momentumReadings').hidden=stage!==4;
   $('originControls').hidden=stage!==4;
   controls();lesson();layout();render();
@@ -380,6 +382,7 @@ function render(){
   $('cursor').setAttribute('transform','translate('+graph.x(q)+' 0)');
   if(stage===4){
     const slipping=time<model.stop;
+    update('originHint',slipping?'Select A, B or C to highlight the forces that produce torque.':'Rolling without slipping · Zero net torque');
     $('momentumReadings').classList.toggle('slipping',slipping);
     $('momentumPoint').setAttribute('cy',graph.y(s.angularMomentum));
     update('slope',fix(s.externalTorque));

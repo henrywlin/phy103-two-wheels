@@ -163,29 +163,57 @@ article .actions:has(#back[hidden]):has(#next[hidden]){display:none}
 #pivotOverlay[data-origin="C"] .right .pivot-force{opacity:.4}
 #pivotOverlay[data-origin="B"] .left .pivot-force .force-shaft,
 #pivotOverlay[data-origin="C"] .right .pivot-force .force-shaft{stroke-width:3}
-#momentumReadings p{margin:9px 0;line-height:1.5;color:var(--muted);max-width:70ch}
-#momentumReadings .momentum-subtitle{font-weight:600;color:var(--brand)}
+#momentumIntro{padding:21px 28px 17px;border-bottom:1px solid var(--edge)}
+#momentumIntro h2{font-size:1.42rem;letter-spacing:-.03em}
+#momentumIntro p{margin-top:7px;line-height:1.45;color:var(--muted);max-width:68ch}
+#momentumIntro strong,#momentumLesson strong{color:#252d2d}
+#momentumIntro:not([hidden]) + #scene{height:clamp(350px,43vh,440px)}
+#originHint{margin-left:auto;text-align:right;font-size:.93rem;line-height:1.35;color:#354e48}
 #momentumChart{flex-wrap:wrap;gap:5px 16px;margin-bottom:6px}
 #momentumChart div{color:#31574b;font-size:.95rem;white-space:nowrap}
-#momentumReadings h2{margin-top:14px}
-#momentumLesson h3{font-size:1.12rem}
-#momentumLesson p+h3{margin-top:22px}
-.momentum-table{width:100%;border-collapse:collapse;margin-top:14px;text-align:right}
+#momentumLesson{margin-top:-12px}
+#momentumLesson details{border-bottom:1px solid var(--edge)}
+#momentumLesson summary{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 0;cursor:pointer;list-style:none;font-size:1.06rem;line-height:1.4;font-weight:600;letter-spacing:-.01em}
+#momentumLesson summary::-webkit-details-marker{display:none}
+#momentumLesson summary::after{content:'';width:8px;height:8px;flex:none;margin:0 6px 4px 0;border:solid #31574b;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#momentumLesson details[open] summary::after{transform:rotate(225deg);margin:4px 6px 0 0}
+#momentumLesson summary:hover,#momentumLesson details[open] summary{color:#31574b}
+#momentumLesson summary:focus-visible{outline:2px solid #547b88;outline-offset:3px}
+#momentumLesson details[open]{padding-bottom:19px}
+#momentumLesson summary+p{margin-top:0}
+#momentumLesson p{font-size:1rem;line-height:1.55}
+#momentumLesson .math{margin:12px 0 0;padding:10px 16px;gap:5px 24px;border-left:3px solid #91aea4;background:#f0f4ef}
+#momentumLesson .math+p{margin-top:12px}
+.momentum-table{width:100%;border-collapse:collapse;margin-top:12px;text-align:right;border-top:1px solid var(--edge)}
 .momentum-table th,.momentum-table td{padding:9px 10px;border-bottom:1px solid var(--edge)}
 .momentum-table th:first-child{text-align:left}
-.momentum-table thead th{font-weight:600}
+.momentum-table thead th{font-weight:600;font-size:.94rem;color:var(--muted)}
 .momentum-table small{display:block;white-space:nowrap}
 .momentum-table tbody th{font-weight:500}
-.momentum-table tbody th b{display:inline-block;min-width:1.15em;color:#31574b}
+.momentum-table tbody th b{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:4px;background:#edf3ed;border:1px solid #719387;border-radius:50%;font-size:.82rem;color:#31574b}
 .momentum-table td{white-space:nowrap}
 .momentum-table td b{font-weight:600}
 #momentumReadings[data-origin="A"] [data-point="A"],
 #momentumReadings[data-origin="B"] [data-point="B"],
 #momentumReadings[data-origin="C"] [data-point="C"]{background:#edf3ed}
+#momentumReadings[data-origin="A"] [data-point="A"] th b,
+#momentumReadings[data-origin="B"] [data-point="B"] th b,
+#momentumReadings[data-origin="C"] [data-point="C"] th b{background:#31574b;color:white;border-color:#31574b}
 #momentumReadings:not(.slipping) [data-torque-law]{display:none}
-#momentumReadings .sign-note{font-size:.9rem}
+#momentumReadings .sign-note{font-size:.88rem;text-align:right;color:var(--muted);margin:10px 0}
+@media(max-width:740px){
+  #momentumIntro{padding:17px 16px}
+  #momentumIntro h2{font-size:1.23rem}
+  #momentumIntro p{font-size:.95rem}
+  #momentumIntro:not([hidden]) + #scene{height:clamp(315px,64vw,390px)}
+  #originHint{font-size:.84rem}
+  #momentumLesson summary{font-size:1rem}
+  #momentumLesson .math{font-size:.92rem;padding:7px 10px}
+}
 @media(max-width:470px){
   .momentum-table{font-size:.88rem}
+  .momentum-table thead th{font-size:.82rem}
+  .momentum-table tbody th b{display:grid;margin:0 0 3px}
   .momentum-table th,.momentum-table td{padding:8px 5px}
   .momentum-table td [data-torque-law]{display:block}
   .momentum-table small{font-size:.78rem}
