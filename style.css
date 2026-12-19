@@ -132,7 +132,7 @@ article .actions:has(#back[hidden]):has(#next[hidden]){display:none}
 #promptAction{width:14rem;height:44px;background:var(--brand);color:#fff;border-radius:7px;padding:10px 13px;line-height:1.1;font-size:1rem}
 #promptAction:hover{background:#304650}
 @media(max-width:470px){
-  #promptAction{width:clamp(125px,calc(93vw - 186px),224px);font-size:.91rem;padding:3px 6px}
+  #promptAction{width:clamp(125px,calc(93vw - 186px),224px);height:auto;min-height:44px;font-size:.91rem;padding:5px 6px}
   .stage-prompt{gap:6px;padding:5px}
   .stage-prompt:has(#promptStatus[hidden]){padding-left:5px}
   #promptStatus{font-size:.84rem;max-width:82px}
@@ -153,4 +153,27 @@ article .actions:has(#back[hidden]):has(#next[hidden]){display:none}
 .rolling-results{margin-top:18px;padding:13px 15px 0;border:1px solid var(--edge);border-radius:10px;background:#f4f3ed}
 .rolling-results h3{font-size:.96rem}
 .rolling-results .math{margin:7px 0}
-@media(max-width:540px){.rolling-tabs button:last-child{flex-basis:100%;justify-content:flex-start}}
+
+.momentum-origins{color:#31574b}
+.momentum-origins path,.momentum-origins circle{stroke:currentColor;stroke-width:1.5}
+.momentum-origins path{fill:none}
+.momentum-origins circle{fill:#edf3ed}
+.momentum-origins text{fill:currentColor;text-anchor:middle;font-size:13px;font-weight:700}
+#momentumReadings p{margin:9px 0;line-height:1.5;color:var(--muted);max-width:70ch}
+.momentum-table{width:100%;border-collapse:collapse;margin-top:14px;text-align:right}
+.momentum-table th,.momentum-table td{padding:9px 10px;border-bottom:1px solid var(--edge)}
+.momentum-table th:first-child{text-align:left}
+.momentum-table thead th{font-weight:600}
+.momentum-table small{display:block;white-space:nowrap}
+.momentum-table tbody th{font-weight:500}
+.momentum-table tbody th b{display:inline-block;min-width:1.15em;color:#31574b}
+.momentum-table td{white-space:nowrap}
+.momentum-table td b{font-weight:600}
+#momentumReadings:not(.slipping) [data-torque-law]{display:none}
+#momentumReadings .sign-note{font-size:.9rem}
+@media(max-width:470px){
+  .momentum-table{font-size:.88rem}
+  .momentum-table th,.momentum-table td{padding:8px 5px}
+  .momentum-table td [data-torque-law]{display:block}
+  .momentum-table small{font-size:.78rem}
+}

@@ -8,7 +8,7 @@ const settings = [
   ['Initial spin & friction','',[['w','Right disk',String.raw`\omega_0`,'rad/s',1,10,.1,6],['F','Friction force','F','N',.2,2,.05,.8]]]
 ];
 const p = {};
-const gravity = 9.81;
+const momentPoints=['O','P','Q'];
 let model, stage=0, playing=true, time=0, approach=null, phase=-.8, geometry, graph;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const fix = v => v.toFixed(2);
@@ -56,25 +56,19 @@ function lesson(){
     <p>Slipping stops when the rim speeds match, ${tex(String.raw`r\omega_L = R\omega_R`)}. This occurs at</p>
     <div class="math">${math(String.raw`t_* = \frac{m M R\omega_0}{2F(m+M)} = ${fix(model.stop)}\,\mathrm{s}`)}</div>`,
   ];
-  $('lesson').hidden=stage===3;
+  $('lesson').hidden=stage>=3;
   $('rollingLesson').hidden=stage!==3;
+  $('momentumLesson').hidden=stage!==4;
   if(stage===3){
     $('rollingDiagram').innerHTML=forceReview();
     $('rollingNumbers').innerHTML=renderRollingNumbers();
-    $('pivotForces').innerHTML=
-      math(String.raw`\Delta P_{L,y} = -${fix(p.F)}\,\mathrm{N}`, 'left')+
-      math(String.raw`\Delta P_{R,y} = +${fix(p.F)}\,\mathrm{N}`, 'right');
-    $('pivotReactions').innerHTML=
-      math(String.raw`P_{L,y} = mg-F = ${fix(p.m*gravity-p.F)}\,\mathrm{N}`, 'left')+
-      math(String.raw`P_{R,y} = Mg+F = ${fix(p.M*gravity+p.F)}\,\mathrm{N}`, 'right');
-    $('pivotTorque').innerHTML=
-      math(String.raw`\tau_{\rm ext} = rF + RF = (r+R)F`)+
-      math(String.raw`\tau_{\rm ext} = ${fix((p.r+p.R)*p.F)}\,\mathrm{N\,m}`);
+  }else if(stage===4){
+    update('pivotForceMagnitude',fix(p.F)+' N');
   }else{
     $('lesson').innerHTML='<h2>'+titles[stage]+'</h2>'+copy[stage]();
   }
   $('back').hidden=stage===0;
-  $('next').hidden=stage!==3;
+  $('next').hidden=stage<3;
 }
 function renderRollingNumbers(){
   const massFraction=String.raw`\frac{${p.M}}{${p.m}+${p.M}}`;
@@ -84,22 +78,16 @@ function renderRollingNumbers(){
     math(String.raw`\omega_L = ${massFraction}${radiusFraction}${initialSpin} \approx ${fix(model.left)}\,\mathrm{rad/s}`, 'left');
 }
 const rollingTabs=Array.from(document.querySelectorAll('.rolling-tabs [role="tab"]'));
-const pivotLessonActive=()=>stage===3 && !$('angularMomentumPanel').hidden;
 function selectRollingTab(active){
-  const wasPivotLesson=pivotLessonActive();
   for(const tab of rollingTabs){
     const selected=tab===active;
     tab.setAttribute('aria-selected',selected);
     tab.tabIndex=selected?0:-1;
     $(tab.getAttribute('aria-controls')).hidden=!selected;
   }
-  if(wasPivotLesson||pivotLessonActive()) go(3);
 }
 for(const tab of rollingTabs){
-  tab.onclick=()=>{
-    selectRollingTab(tab);
-    if(tab.id==='angularMomentumTab') $('scene').scrollIntoView({block:'nearest'});
-  };
+  tab.onclick=()=>selectRollingTab(tab);
   tab.onkeydown=event=>{
     let target;
     if(event.key==='Home') target=rollingTabs[0];
@@ -121,10 +109,10 @@ function controls(){
   $('toggle').setAttribute('aria-label',action);
   $('toggle').title=action;
   $('toggle').disabled=$('promptAction').disabled=approach!==null;
-  $('stagePrompt').hidden=stage===3;
+  $('stagePrompt').hidden=stage===4;
   $('promptStatus').hidden=stage!==1;
   update('promptStatus',stage===1?'Paused at contact':'');
-  const actions=['Bring together','Continue simulation','Rolling without slipping'];
+  const actions=['Bring together','Continue simulation','Rolling without slipping','Why angular momentum is not conserved'];
   if(stage<actions.length) update('promptAction',actions[stage]);
   $('toggle').hidden=stage===1;
   document.querySelector('.speed').hidden=stage===1;
@@ -136,20 +124,21 @@ function controls(){
 function refresh(){
   $('chart').hidden=stage<2;
   $('timeline').hidden=stage<2;
+  $('velocityChart').hidden=stage===4;
+  $('momentumReadings').hidden=stage!==4;
   controls();lesson();layout();render();
 }
 function go(n){
   approach=null;
   stage=n;
-  const pivotLesson=pivotLessonActive();
-  time=n===3&&!pivotLesson?model.stop:0;
-  playing=n!==1&&!pivotLesson;
+  time=n===3?model.stop:0;
+  playing=n!==1&&n!==4;
   refresh();
 }
 $('promptAction').onclick=()=>{
   if(stage>0){
     go(stage+1);
-    if(stage===3) $('toggle').focus({preventScroll:true});
+    if(stage===4) $('toggle').focus({preventScroll:true});
     return;
   }
   if(reducedMotion.matches){
@@ -160,7 +149,12 @@ $('promptAction').onclick=()=>{
   playing=true;
   controls();
 };
-$('next').onclick=()=>go(2);
+$('next').onclick=()=>{
+  if(stage===4){
+    go(4);
+    $('scene').scrollIntoView({block:'nearest'});
+  }else go(2);
+};
 $('back').onclick=()=>go(stage-1);
 document.querySelectorAll('nav button').forEach(el=>el.onclick=()=>go(+el.dataset.step));
 $('reset').onclick=()=>{phase=-.8;go(0)};
@@ -169,7 +163,7 @@ $('toggle').onclick=()=>{
   playing=!playing;controls();
 };
 function seek(q){
-  const n=q>=1||pivotLessonActive()?stage:2;
+  const n=q>=1||stage===4?stage:2;
   time=q*model.stop;
   playing=false;
   if(stage!==n){stage=n;lesson()}
@@ -211,10 +205,20 @@ function layout(){
   geometry={w,h,l,r,y,contact:w/2+l-r,gap};
   let forces='';
   if(diagram) forces=forceDiagram(geometry);
-  if(pivotLessonActive()) forces=`<g id="pivotOverlay">${forceDiagram(geometry,true)}</g>`;
+  if(stage===4) forces=`<g id="pivotOverlay">${forceDiagram(geometry,true)}</g>${momentumOrigins(geometry)}`;
   $('drawing').innerHTML=wheel('L',l)+wheel('R',r)+forces;
   updateMotionLabel();
-  if(stage>=2) drawPlot();
+  if(stage===2||stage===3) drawPlot();
+}
+function momentumOrigins({contact,y,l,r}){
+  const points=[[-13,24],[-l,-24],[r,24]];
+  return `<g class="momentum-origins" transform="translate(${contact} ${y})">
+    <path d="M-3 5 L-13 24 M${-l} -8 V-24 M${r} 8 V24"/>
+    ${momentPoints.map((name,i)=>{
+      const [x,y]=points[i];
+      return `<circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y+4.5}">${name}</text>`;
+    }).join('')}
+  </g>`;
 }
 function vectorLabel(x,y,letter,prefix='',subscript=''){
   return `<g transform="translate(${x} ${y})" class="diagram-label">
@@ -264,8 +268,10 @@ function forceReview(){
   </svg>`;
 }
 function updateMotionLabel(){
-  if(pivotLessonActive()&&time<model.stop){
-    $('wheels').setAttribute('aria-label','During slipping, friction points up on the left disk and down on the right. The friction-balancing pivot forces point down at the left center and up at the right center.');
+  if(stage===4){
+    const points='O marks the contact point, P the left pivot, and Q the right pivot.';
+    const forces=time<model.stop?' During slipping, the pivot forces that balance friction point down at P and up at Q.':' The disks roll without slipping.';
+    $('wheels').setAttribute('aria-label',points+forces);
     return;
   }
   $('wheels').setAttribute('aria-label',[
@@ -341,6 +347,17 @@ function render(){
   const label=fix(time)+' s';
   $('time').setAttribute('aria-valuetext',label);
   update('clock',label);
+  if(stage===4){
+    const slipping=time<model.stop;
+    $('momentumReadings').classList.toggle('slipping',slipping);
+    const angularMomentum=fix(s.angularMomentum).replace(/^-0\.00$/,'0.00').replace('-','−');
+    const torque=(slipping?'= ':'')+fix(s.externalTorque);
+    for(const point of momentPoints){
+      update('momentum'+point,angularMomentum);
+      update('torque'+point,torque);
+    }
+    return;
+  }
   $('cursor').setAttribute('transform','translate('+graph.x(q)+' 0)');
   $('pointL').setAttribute('cy',graph.y(s.L));$('pointR').setAttribute('cy',graph.y(s.R));
   const vl=fix(p.r*s.L),vr=fix(p.R*s.R);
