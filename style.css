@@ -188,7 +188,6 @@ article .actions:has(#back[hidden]):has(#next[hidden]){display:none}
 .momentum-table th,.momentum-table td{padding:9px 10px;border-bottom:1px solid var(--edge)}
 .momentum-table th:first-child{text-align:left}
 .momentum-table thead th{font-weight:600;font-size:.94rem;color:var(--muted)}
-.momentum-table small{display:block;white-space:nowrap}
 .momentum-table tbody th{font-weight:500}
 .momentum-table tbody th b{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:4px;background:#edf3ed;border:1px solid #719387;border-radius:50%;font-size:.82rem;color:#31574b}
 .momentum-table td{white-space:nowrap}

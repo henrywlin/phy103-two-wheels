@@ -7,7 +7,7 @@
 <meta name="description" content="Bring two disks together and follow the forces, angular velocities and onset of rolling without slipping.">
 <link rel="icon" href="wheels.svg">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="style.css?v=momentum-questions">
+<link rel="stylesheet" href="style.css?v=inline-units">
 <script src="katex/katex.min.js" defer></script>
 <script src="physics.js?v=angular-momentum-step" defer></script>
 <script src="app.js?v=rewind-at-rolling" defer></script>
@@ -61,11 +61,11 @@
    <div class="rims" id="rimSpeeds"><span id="condition"></span><span class="left"><span data-tex="r\omega_L ="></span> <b id="vL"></b> m/s</span><strong id="compare"></strong><span class="right"><span data-tex="R\omega_R ="></span> <b id="vR"></b> m/s</span></div>
    <section id="momentumReadings" aria-label="Comparison by origin" hidden>
     <table class="momentum-table" aria-label="Angular momentum and torque about each origin">
-     <thead><tr><th scope="col">Origin</th><th scope="col">Angular momentum <small>kg·m²/s</small></th><th scope="col">External torque <small>N·m</small></th></tr></thead>
+     <thead><tr><th scope="col">Origin</th><th scope="col">Angular momentum</th><th scope="col">External torque</th></tr></thead>
      <tbody>
-      <tr data-point="A"><th scope="row"><b>A</b> Contact</th><td id="momentumA"></td><td><span data-torque-law data-tex="rF+RF"></span> <b id="torqueA"></b></td></tr>
-      <tr data-point="B"><th scope="row"><b>B</b> Left pivot</th><td id="momentumB"></td><td><span data-torque-law data-tex="(r+R)F"></span> <b id="torqueB"></b></td></tr>
-      <tr data-point="C"><th scope="row"><b>C</b> Right pivot</th><td id="momentumC"></td><td><span data-torque-law data-tex="(r+R)F"></span> <b id="torqueC"></b></td></tr>
+      <tr data-point="A"><th scope="row"><b>A</b> Contact</th><td><span id="momentumA"></span> <small>kg·m²/s</small></td><td><span data-torque-law data-tex="rF+RF"></span> <b id="torqueA"></b> <small>N·m</small></td></tr>
+      <tr data-point="B"><th scope="row"><b>B</b> Left pivot</th><td><span id="momentumB"></span> <small>kg·m²/s</small></td><td><span data-torque-law data-tex="(r+R)F"></span> <b id="torqueB"></b> <small>N·m</small></td></tr>
+      <tr data-point="C"><th scope="row"><b>C</b> Right pivot</th><td><span id="momentumC"></span> <small>kg·m²/s</small></td><td><span data-torque-law data-tex="(r+R)F"></span> <b id="torqueC"></b> <small>N·m</small></td></tr>
      </tbody>
     </table>
     <p class="sign-note">Counterclockwise is positive.</p>
