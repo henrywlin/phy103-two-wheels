@@ -108,9 +108,15 @@ for(const tab of rollingTabs){
     target.focus();
   };
 }
+const isRolling=()=>stage>=2 && time>=model.stop;
+const playbackIcons={
+  Play:'<path fill="currentColor" d="M6 4v16l13-8z"/>',
+  Pause:'<path stroke-width="4" d="M8 5v14M16 5v14"/>',
+  Rewind:'<path fill="currentColor" d="M12 5v14L2 12zM22 5v14l-10-7z"/>'
+};
 function controls(){
-  $('toggle').innerHTML=playing?'<svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg>':'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></svg>';
-  const action=playing?'Pause':'Play';
+  const action=isRolling()?'Rewind':playing?'Pause':'Play';
+  $('toggle').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${playbackIcons[action]}</svg>`;
   $('toggle').setAttribute('aria-label',action);
   $('toggle').title=action;
   $('toggle').disabled=$('promptAction').disabled=approach!==null;
@@ -170,6 +176,7 @@ document.querySelectorAll('nav button').forEach(el=>el.onclick=()=>go(+el.datase
 $('reset').onclick=()=>{phase=-.8;go(0)};
 $('defaults').onclick=()=>{readControls(true);refresh()};
 $('toggle').onclick=()=>{
+  if(isRolling()) return seek(0);
   playing=!playing;controls();
 };
 function seek(q){
@@ -414,8 +421,12 @@ function frame(now){
         }
       }
     }else if(stage>=2){
+      const wasRolling=isRolling();
       time+=dt*speed();
-      if(time>=model.stop && time-dt*speed()<model.stop) updateMotionLabel();
+      if(!wasRolling && isRolling()){
+        updateMotionLabel();
+        controls();
+      }
     }
     render();
   }
