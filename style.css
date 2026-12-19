@@ -154,11 +154,15 @@ article .actions:has(#back[hidden]):has(#next[hidden]){display:none}
 .rolling-results h3{font-size:.96rem}
 .rolling-results .math{margin:7px 0}
 
-.momentum-origins{color:#31574b}
-.momentum-origins path,.momentum-origins circle{stroke:currentColor;stroke-width:1.5}
-.momentum-origins path{fill:none}
-.momentum-origins circle{fill:#edf3ed}
-.momentum-origins text{fill:currentColor;text-anchor:middle;font-size:13px;font-weight:700}
+#originControls button{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border:1.5px solid #31574b;border-radius:50%;background:#edf3ed;color:#31574b;font-size:.83rem;font-weight:700}
+#originControls button:hover{background:#dceae0}
+#originControls button[aria-pressed="true"]{background:#31574b;color:white}
+#pivotOverlay .pivot-force .force-shaft{stroke-width:4}
+#pivotOverlay .contact-force,
+#pivotOverlay[data-origin="B"] .left .pivot-force,
+#pivotOverlay[data-origin="C"] .right .pivot-force{opacity:.4}
+#pivotOverlay[data-origin="B"] .left .pivot-force .force-shaft,
+#pivotOverlay[data-origin="C"] .right .pivot-force .force-shaft{stroke-width:3}
 #momentumReadings p{margin:9px 0;line-height:1.5;color:var(--muted);max-width:70ch}
 #momentumReadings .momentum-subtitle{font-weight:600;color:var(--brand)}
 .momentum-table{width:100%;border-collapse:collapse;margin-top:14px;text-align:right}
@@ -170,6 +174,9 @@ article .actions:has(#back[hidden]):has(#next[hidden]){display:none}
 .momentum-table tbody th b{display:inline-block;min-width:1.15em;color:#31574b}
 .momentum-table td{white-space:nowrap}
 .momentum-table td b{font-weight:600}
+#momentumReadings[data-origin="A"] [data-point="A"],
+#momentumReadings[data-origin="B"] [data-point="B"],
+#momentumReadings[data-origin="C"] [data-point="C"]{background:#edf3ed}
 #momentumReadings:not(.slipping) [data-torque-law]{display:none}
 #momentumReadings .sign-note{font-size:.9rem}
 @media(max-width:470px){

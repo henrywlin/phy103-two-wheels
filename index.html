@@ -7,10 +7,10 @@
 <meta name="description" content="Bring two disks together and follow the forces, angular velocities and onset of rolling without slipping.">
 <link rel="icon" href="wheels.svg">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="style.css?v=angular-momentum-origin">
+<link rel="stylesheet" href="style.css?v=select-torque-origin">
 <script src="katex/katex.min.js" defer></script>
 <script src="physics.js?v=angular-momentum-step" defer></script>
-<script src="app.js?v=angular-momentum-step" defer></script>
+<script src="app.js?v=select-torque-origin" defer></script>
 </head>
 <body>
 <header><div class="wrap mast">
@@ -32,6 +32,11 @@
    <svg id="wheels" role="img" aria-label="Two disks on fixed axles. The right disk spins clockwise.">
     <g id="drawing"></g>
    </svg>
+   <div id="originControls" role="group" aria-label="Choose the torque origin" hidden>
+    <button type="button" data-origin="A" aria-label="A, contact point" aria-pressed="true">A</button>
+    <button type="button" data-origin="B" aria-label="B, left pivot" aria-pressed="false">B</button>
+    <button type="button" data-origin="C" aria-label="C, right pivot" aria-pressed="false">C</button>
+   </div>
    <div id="readL" class="reading left"><span data-tex="\omega_L ="></span> <b id="omegaL"></b> rad/s</div>
    <div id="readR" class="reading right"><span data-tex="\omega_R ="></span> <b id="omegaR"></b> rad/s</div>
    <div class="playback">
@@ -54,12 +59,12 @@
     <table class="momentum-table">
      <thead><tr><th scope="col">About point</th><th scope="col">Angular momentum <small>kg·m²/s</small></th><th scope="col">External torque <small>N·m</small></th></tr></thead>
      <tbody>
-      <tr><th scope="row"><b>O</b> Contact</th><td id="momentumO"></td><td><span data-torque-law data-tex="rF+RF"></span> <b id="torqueO"></b></td></tr>
-      <tr><th scope="row"><b>P</b> Left pivot</th><td id="momentumP"></td><td><span data-torque-law data-tex="(r+R)F"></span> <b id="torqueP"></b></td></tr>
-      <tr><th scope="row"><b>Q</b> Right pivot</th><td id="momentumQ"></td><td><span data-torque-law data-tex="(r+R)F"></span> <b id="torqueQ"></b></td></tr>
+      <tr data-point="A"><th scope="row"><b>A</b> Contact</th><td id="momentumA"></td><td><span data-torque-law data-tex="rF+RF"></span> <b id="torqueA"></b></td></tr>
+      <tr data-point="B"><th scope="row"><b>B</b> Left pivot</th><td id="momentumB"></td><td><span data-torque-law data-tex="(r+R)F"></span> <b id="torqueB"></b></td></tr>
+      <tr data-point="C"><th scope="row"><b>C</b> Right pivot</th><td id="momentumC"></td><td><span data-torque-law data-tex="(r+R)F"></span> <b id="torqueC"></b></td></tr>
      </tbody>
     </table>
-    <p class="sign-note">Counterclockwise is positive. Play or drag the time slider to compare the three points.</p>
+    <p class="sign-note">Select A, B, or C on the diagram to highlight the forces that produce torque about that point. Counterclockwise is positive.</p>
    </section>
  </div>
  <article>
@@ -98,8 +103,8 @@
     </section>
    </div>
    <section id="momentumLesson" hidden>
-    <p>While the disks slip, the pivots balance friction with a downward force on the left and an upward force on the right, each of magnitude <strong id="pivotForceMagnitude"></strong>. The parts of the pivot forces that support the weights cancel the weights at each center. The horizontal forces act along the line through O, P, and Q.</p>
-    <p>About <strong>O</strong>, both pivot forces turn the disks counterclockwise. About <strong>P</strong> or <strong>Q</strong>, only the farther pivot force contributes, with the full center-to-center lever arm <span data-tex="r+R"></span>. The torque is the same about all three points, so angular momentum changes at the same rate about each.</p>
+    <p>While the disks slip, the pivots balance friction with a downward force on the left and an upward force on the right, each of magnitude <strong id="pivotForceMagnitude"></strong>. The parts of the pivot forces that support the weights cancel the weights at each center. The horizontal forces act along the line through A, B, and C.</p>
+    <p>About <strong>A</strong>, both pivot forces turn the disks counterclockwise. About <strong>B</strong> or <strong>C</strong>, only the farther pivot force contributes, with the full center-to-center lever arm <span data-tex="r+R"></span>. The torque is the same about all three points, so angular momentum changes at the same rate about each.</p>
     <p>Any of these three points works. Both centers stay fixed, so the total angular momentum comes entirely from the disks’ spins, <span data-tex="L_z=I_L\omega_L-I_R\omega_R"></span>. Once slipping stops, the torque drops to zero and angular momentum stays constant.</p>
    </section>
    <div class="actions">

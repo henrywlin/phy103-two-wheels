@@ -8,7 +8,8 @@ const settings = [
   ['Initial spin & friction','',[['w','Right disk',String.raw`\omega_0`,'rad/s',1,10,.1,6],['F','Friction force','F','N',.2,2,.05,.8]]]
 ];
 const p = {};
-const momentPoints=['O','P','Q'];
+const originButtons=Array.from($('originControls').querySelectorAll('button'));
+let activeOrigin='A';
 let model, stage=0, playing=true, time=0, approach=null, phase=-.8, geometry, graph;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const fix = v => v.toFixed(2);
@@ -126,6 +127,7 @@ function refresh(){
   $('timeline').hidden=stage<2;
   $('velocityChart').hidden=stage===4;
   $('momentumReadings').hidden=stage!==4;
+  $('originControls').hidden=stage!==4;
   controls();lesson();layout();render();
 }
 function go(n){
@@ -205,21 +207,25 @@ function layout(){
   geometry={w,h,l,r,y,contact:w/2+l-r,gap};
   let forces='';
   if(diagram) forces=forceDiagram(geometry);
-  if(stage===4) forces=`<g id="pivotOverlay">${forceDiagram(geometry,true)}</g>${momentumOrigins(geometry)}`;
+  if(stage===4) forces=`<g id="pivotOverlay">${forceDiagram(geometry,true)}</g>`;
   $('drawing').innerHTML=wheel('L',l)+wheel('R',r)+forces;
+  if(stage===4){
+    for(const [i,x] of [geometry.contact,geometry.contact-l,geometry.contact+r].entries()){
+      originButtons[i].style.left=x+'px';
+      originButtons[i].style.top=y+'px';
+    }
+    selectOrigin(activeOrigin);
+  }
   updateMotionLabel();
   if(stage===2||stage===3) drawPlot();
 }
-function momentumOrigins({contact,y,l,r}){
-  const points=[[-13,24],[-l,-24],[r,24]];
-  return `<g class="momentum-origins" transform="translate(${contact} ${y})">
-    <path d="M-3 5 L-13 24 M${-l} -8 V-24 M${r} 8 V24"/>
-    ${momentPoints.map((name,i)=>{
-      const [x,y]=points[i];
-      return `<circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y+4.5}">${name}</text>`;
-    }).join('')}
-  </g>`;
+function selectOrigin(point){
+  activeOrigin=point;
+  $('pivotOverlay').dataset.origin=point;
+  $('momentumReadings').dataset.origin=point;
+  for(const button of originButtons) button.setAttribute('aria-pressed',button.dataset.origin===point);
 }
+for(const button of originButtons) button.onclick=()=>selectOrigin(button.dataset.origin);
 function vectorLabel(x,y,letter,prefix='',subscript=''){
   return `<g transform="translate(${x} ${y})" class="diagram-label">
     <text><tspan x="-2" text-anchor="end" font-style="normal">${prefix}</tspan><tspan x="0">${letter}</tspan><tspan x="12" y="4" font-size="12">${subscript}</tspan></text>
@@ -245,9 +251,11 @@ function forceDiagram({w,h,l,r,y,contact}, showPivots=false){
     return `<g class="force-disk ${left?'left':'right'}">
       <path class="lever" d="M${axle+(left?8:-8)} 0 H0"/>
       <text x="${axle/2}" y="-8" text-anchor="middle" class="diagram-label">${left?'r':'R'}</text>
-      <path class="force-shaft" stroke-width="${shaftWidth}" d="M${arrowX} 0 V${tip+(left?9:-9)}"/>
-      <path d="M${arrowX} ${tip} l${-headHalfWidth} ${left?12:-12} h${2*headHalfWidth} Z" fill="currentColor"/>
-      ${vectorLabel(arrowX+(left?-24:25),tip+6,'F',left?'':'−')}
+      <g class="contact-force">
+        <path class="force-shaft" stroke-width="${shaftWidth}" d="M${arrowX} 0 V${tip+(left?9:-9)}"/>
+        <path d="M${arrowX} ${tip} l${-headHalfWidth} ${left?12:-12} h${2*headHalfWidth} Z" fill="currentColor"/>
+        ${vectorLabel(arrowX+(left?-24:25),tip+6,'F',left?'':'−')}
+      </g>
       ${showPivots?pivot:`<text x="${captionX}" y="${captionY}" class="force-caption">${left?'Left disk · upward':'Right disk · downward'}</text>`}
     </g>`;
   }
@@ -269,8 +277,8 @@ function forceReview(){
 }
 function updateMotionLabel(){
   if(stage===4){
-    const points='O marks the contact point, P the left pivot, and Q the right pivot.';
-    const forces=time<model.stop?' During slipping, the pivot forces that balance friction point down at P and up at Q.':' The disks roll without slipping.';
+    const points='A marks the contact point, B the left pivot, and C the right pivot.';
+    const forces=time<model.stop?' During slipping, the pivot forces that balance friction point down at B and up at C.':' The disks roll without slipping.';
     $('wheels').setAttribute('aria-label',points+forces);
     return;
   }
@@ -352,7 +360,7 @@ function render(){
     $('momentumReadings').classList.toggle('slipping',slipping);
     const angularMomentum=fix(s.angularMomentum).replace(/^-0\.00$/,'0.00').replace('-','−');
     const torque=(slipping?'= ':'')+fix(s.externalTorque);
-    for(const point of momentPoints){
+    for(const {dataset:{origin:point}} of originButtons){
       update('momentum'+point,angularMomentum);
       update('torque'+point,torque);
     }
