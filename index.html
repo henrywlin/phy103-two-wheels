@@ -7,10 +7,10 @@
 <meta name="description" content="Bring two disks together and follow the forces, angular velocities and onset of rolling without slipping.">
 <link rel="icon" href="wheels.svg">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="style.css?v=select-torque-origin">
+<link rel="stylesheet" href="style.css?v=momentum-plot">
 <script src="katex/katex.min.js" defer></script>
 <script src="physics.js?v=angular-momentum-step" defer></script>
-<script src="app.js?v=select-torque-origin" defer></script>
+<script src="app.js?v=momentum-plot" defer></script>
 </head>
 <body>
 <header><div class="wrap mast">
@@ -47,11 +47,13 @@
  </div>
  <div id="chart" hidden>
    <div id="timeline" hidden><input type="range" id="time" aria-label="Time from contact" min="0" max="1600" step="1"><output id="clock"></output></div>
-   <div id="velocityChart">
-   <div class="graphHead"><h2>Angular velocity <small>(rad/s)</small></h2><span class="left" data-tex="\omega_L"></span><span class="right" data-tex="\omega_R"></span></div>
-   <svg id="plot" aria-label="Angular velocities versus time from contact" role="img"></svg>
-   <div class="rims"><span id="condition"></span><span class="left"><span data-tex="r\omega_L ="></span> <b id="vL"></b> m/s</span><strong id="compare"></strong><span class="right"><span data-tex="R\omega_R ="></span> <b id="vR"></b> m/s</span></div>
+   <div class="graphHead" id="velocityChart"><h2>Angular velocity <small>(rad/s)</small></h2><span class="left" data-tex="\omega_L"></span><span class="right" data-tex="\omega_R"></span></div>
+   <div class="graphHead" id="momentumChart" hidden>
+    <h2>Angular momentum <span data-tex="L_z"></span> <small>(kg·m²/s)</small></h2>
+    <div>Slope <span data-tex="= \tau_{\rm ext} ="></span> <b id="slope"></b> N·m</div>
    </div>
+   <svg id="plot" aria-label="Angular velocities versus time from contact" role="img"></svg>
+   <div class="rims" id="rimSpeeds"><span id="condition"></span><span class="left"><span data-tex="r\omega_L ="></span> <b id="vL"></b> m/s</span><strong id="compare"></strong><span class="right"><span data-tex="R\omega_R ="></span> <b id="vR"></b> m/s</span></div>
    <section id="momentumReadings" aria-labelledby="momentumHeading" hidden>
     <h2 id="momentumHeading">Why angular momentum is not conserved</h2>
     <p class="momentum-subtitle">Which point should we consider to be the origin of this system?</p>
@@ -103,9 +105,17 @@
     </section>
    </div>
    <section id="momentumLesson" hidden>
-    <p>While the disks slip, the pivots balance friction with a downward force on the left and an upward force on the right, each of magnitude <strong id="pivotForceMagnitude"></strong>. The parts of the pivot forces that support the weights cancel the weights at each center. The horizontal forces act along the line through A, B, and C.</p>
-    <p>About <strong>A</strong>, both pivot forces turn the disks counterclockwise. About <strong>B</strong> or <strong>C</strong>, only the farther pivot force contributes, with the full center-to-center lever arm <span data-tex="r+R"></span>. The torque is the same about all three points, so angular momentum changes at the same rate about each.</p>
-    <p>Any of these three points works. Both centers stay fixed, so the total angular momentum comes entirely from the disks’ spins, <span data-tex="L_z=I_L\omega_L-I_R\omega_R"></span>. Once slipping stops, the torque drops to zero and angular momentum stays constant.</p>
+    <h3>What do the pivot arrows show?</h3>
+    <p>During slipping, the left pivot pushes up less and the right pivot pushes up more. The arrows <span data-tex="\Delta\vec P_L"></span> and <span data-tex="\Delta\vec P_R"></span> show these changes, each of magnitude <strong id="pivotForceMagnitude"></strong>. Taking up as positive, the full vertical forces are</p>
+    <div class="math" id="pivotReactions"></div>
+    <p>Each disk’s weight cancels the part of the pivot force that supports it. The horizontal forces act along the line through A, B and C. About A, both arrows give counterclockwise torque. About B or C, only the opposite pivot contributes, with lever arm <span data-tex="r+R"></span>.</p>
+    <p>The graph’s slope is the external torque, <span data-tex="dL_z/dt=(r+R)F"></span>, while the disks slip.</p>
+    <div class="math"><span class="math-item" data-tex="L_z(t)=L_z(0)+(r+R)Ft"></span><span data-tex="0\le t\le t_*"></span></div>
+    <p>At <span data-tex="t_*"></span> the rims stop slipping. The net torque vanishes and the graph levels off.</p>
+    <h3>Why do all three origins give the same curve?</h3>
+    <p>Let <span data-tex="\vec r_{AB}"></span> point from A to B and <span data-tex="\vec p_{\rm tot}"></span> be the disks’ total linear momentum. Shifting the origin from A to B gives</p>
+    <div class="math"><span class="math-item" data-tex="\vec L_B=\vec L_A-\vec r_{AB}\times\vec p_{\rm tot}"></span></div>
+    <p>Both centers are fixed, so <span data-tex="\vec p_{\rm tot}=0"></span>. The same argument applies to C. About any of these points, the two spins give <span data-tex="L_z=I_L\omega_L-I_R\omega_R"></span>, with the clockwise spin counted negatively.</p>
    </section>
    <div class="actions">
     <button id="back">Back</button><button class="primary" id="next">Replay from contact</button>

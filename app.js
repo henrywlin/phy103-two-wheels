@@ -65,6 +65,10 @@ function lesson(){
     $('rollingNumbers').innerHTML=renderRollingNumbers();
   }else if(stage===4){
     update('pivotForceMagnitude',fix(p.F)+' N');
+    const g=9.81;
+    $('pivotReactions').innerHTML=
+      math(String.raw`P_{L,y}=mg-F= ${fix(p.m*g-p.F)}\,\mathrm{N}`,'left')+
+      math(String.raw`P_{R,y}=Mg+F= ${fix(p.M*g+p.F)}\,\mathrm{N}`,'right');
   }else{
     $('lesson').innerHTML='<h2>'+titles[stage]+'</h2>'+copy[stage]();
   }
@@ -126,6 +130,8 @@ function refresh(){
   $('chart').hidden=stage<2;
   $('timeline').hidden=stage<2;
   $('velocityChart').hidden=stage===4;
+  $('rimSpeeds').hidden=stage===4;
+  $('momentumChart').hidden=stage!==4;
   $('momentumReadings').hidden=stage!==4;
   $('originControls').hidden=stage!==4;
   controls();lesson();layout();render();
@@ -217,7 +223,7 @@ function layout(){
     selectOrigin(activeOrigin);
   }
   updateMotionLabel();
-  if(stage===2||stage===3) drawPlot();
+  if(stage>=2) drawPlot();
 }
 function selectOrigin(point){
   activeOrigin=point;
@@ -304,16 +310,26 @@ function position(){
     $(id).style.left=a+'px';$(id).style.top=below+'px';
   }
 }
+function signedValue(value){
+  return fix(value).replace(/^-0\.00$/,'0.00').replace('-','−');
+}
 function drawPlot(){
   const plot=$('plot'),w=plot.clientWidth,h=plot.clientHeight;
-  const x0=32, dx=(w-x0-21)/1.6, bottom=h-32;
-  const ceiling=Math.max(1,Math.ceil(Math.max(p.w,model.left)));
-  const x=q=>x0+dx*q, y=v=>bottom-(bottom-26)*v/ceiling;
+  const momentum=stage===4;
+  const x0=momentum?57:32, dx=(w-x0-21)/1.6, bottom=h-32;
+  const start=momentum?model.state(0).angularMomentum:0;
+  const end=momentum?model.state(model.stop).angularMomentum:Math.ceil(Math.max(p.w,model.left));
+  const x=q=>x0+dx*q, y=v=>bottom-(bottom-26)*(v-start)/(end-start);
   graph={x,y,x0,dx};
+  plot.setAttribute('aria-label',momentum
+    ?`Angular momentum about A, B and C rises from ${signedValue(start)} to ${signedValue(end)} kg·m²/s in ${fix(model.stop)} seconds and then stays constant.`
+    :'Angular velocities versus time from contact');
   let svg=`<g font-size="13" fill="#4e5858">
   <rect x="${x(1)}" y="22" width="${dx*.6}" height="${bottom-22}" fill="#e9eeed"/>`;
-  for(const v of [0,ceiling/2,ceiling]){
-    svg+=`<path d="M${x0} ${y(v)}H${x(1.6)}" stroke="#d4d8d4"/><text x="21" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  const ticks=momentum?[start,end]:[0,end/2,end];
+  if(momentum && end>0 && y(0)>46 && y(0)<bottom-20) ticks.push(0);
+  for(const v of ticks){
+    svg+=`<path d="M${x0} ${y(v)}H${x(1.6)}" stroke="#d4d8d4"/><text x="${x0-9}" y="${y(v)+4}" text-anchor="end">${momentum?signedValue(v):v}</text>`;
   }
   svg+=`<path d="M${x(1)} 20V${bottom}" stroke-dasharray="4 4" stroke="#718399"/>
    <text x="${x(1)}" y="15" text-anchor="middle">No slip · ${fix(model.stop)} s</text>
@@ -321,6 +337,12 @@ function drawPlot(){
    <text x="${x(.5)}" y="${h-10}" text-anchor="middle">${fix(model.stop/2)}</text>
    <text x="${x(1)}" y="${h-10}" text-anchor="middle">${fix(model.stop)}</text>
    <text x="${x(1.6)}" y="${h-10}" text-anchor="end">Time (s)</text></g>`;
+  if(momentum){
+    plot.innerHTML=svg+`<path d="M${x0} ${y(start)}L${x(1)} ${y(end)}H${x(1.6)}" fill="none" stroke="#31574b" stroke-linejoin="round" stroke-width="3"/>
+      <g id="cursor"><path d="M0 22V${bottom}" stroke="#31574b" opacity=".55"/>
+      <circle id="momentumPoint" r="6" stroke="white" stroke-width="2" fill="#31574b"/></g>`;
+    return;
+  }
   for(const [v,end,c] of [[0,model.left,'#547b88'],[p.w,model.right,'#a16b5e']]){
     svg+=`<path d="M${x(0)} ${y(v)}L${x(1)} ${y(end)}H${x(1.6)}" stroke="${c}" fill="none" stroke-linejoin="round" stroke-width="3" ${c==='#a16b5e'&&p.r===p.R?'stroke-dasharray="7 6"':''}/>`;
   }
@@ -355,10 +377,13 @@ function render(){
   const label=fix(time)+' s';
   $('time').setAttribute('aria-valuetext',label);
   update('clock',label);
+  $('cursor').setAttribute('transform','translate('+graph.x(q)+' 0)');
   if(stage===4){
     const slipping=time<model.stop;
     $('momentumReadings').classList.toggle('slipping',slipping);
-    const angularMomentum=fix(s.angularMomentum).replace(/^-0\.00$/,'0.00').replace('-','−');
+    $('momentumPoint').setAttribute('cy',graph.y(s.angularMomentum));
+    update('slope',fix(s.externalTorque));
+    const angularMomentum=signedValue(s.angularMomentum);
     const torque=(slipping?'= ':'')+fix(s.externalTorque);
     for(const {dataset:{origin:point}} of originButtons){
       update('momentum'+point,angularMomentum);
@@ -366,7 +391,6 @@ function render(){
     }
     return;
   }
-  $('cursor').setAttribute('transform','translate('+graph.x(q)+' 0)');
   $('pointL').setAttribute('cy',graph.y(s.L));$('pointR').setAttribute('cy',graph.y(s.R));
   const vl=fix(p.r*s.L),vr=fix(p.R*s.R);
   update('condition',time>=model.stop?'Rolling without slipping':'Slipping');

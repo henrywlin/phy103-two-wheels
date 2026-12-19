@@ -165,6 +165,11 @@ article .actions:has(#back[hidden]):has(#next[hidden]){display:none}
 #pivotOverlay[data-origin="C"] .right .pivot-force .force-shaft{stroke-width:3}
 #momentumReadings p{margin:9px 0;line-height:1.5;color:var(--muted);max-width:70ch}
 #momentumReadings .momentum-subtitle{font-weight:600;color:var(--brand)}
+#momentumChart{flex-wrap:wrap;gap:5px 16px;margin-bottom:6px}
+#momentumChart div{color:#31574b;font-size:.95rem;white-space:nowrap}
+#momentumReadings h2{margin-top:14px}
+#momentumLesson h3{font-size:1.12rem}
+#momentumLesson p+h3{margin-top:22px}
 .momentum-table{width:100%;border-collapse:collapse;margin-top:14px;text-align:right}
 .momentum-table th,.momentum-table td{padding:9px 10px;border-bottom:1px solid var(--edge)}
 .momentum-table th:first-child{text-align:left}
